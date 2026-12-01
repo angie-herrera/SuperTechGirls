@@ -40,6 +40,9 @@ void drawCastle(int screenX);
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]);
 void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX);
 void drawStars(struct star stars[], int numStars, int cameraX);
+void drawGround(void);
+void drawMario(bool stario, int Y, int X, char sprite);
+int collisionChecker(struct enemy enemies[], int numEnemies, int holes[]);
 
 char starSprite = '*'; 
 char enemiesSprite = 'E'; 
@@ -49,12 +52,27 @@ int worldX = 0; //world X location
 int worldY = 0; //may not need but the world Y loc
 char starSprite = '*'; 
 char enemiesSprite = 'E'; 
+float marioX = 0.0f;
+float marioY = 20.0f;
 
 int main (){
     int key; //use for the user input value
     bool quit = false; //use to keep game loop running
+    int collisionX;
+    int collisionY = 10;
+    bool hole = false;
 
     initscr();
+
+    //output to make sure can see the castle at the end
+    if(LINES < 25){
+        endwin();
+        printf("Please resize terminal to at least 25 rows.\n");
+        return 0;
+    }
+    keypad(stdscr, TRUE); 
+    noecho();
+    curs_set(0);
 
     int numEnemies = worldLength/20;
     struct enemy enemies[numEnemies];
@@ -110,6 +128,27 @@ int main (){
     return 0;
 }
 
+void drawGround(){
+
+    for(int i = 0; i < worldLength; i++)
+    {
+        int groundX = i - cameraX;
+
+        if(groundX >= 0 && groundX < COLS)
+        {
+            //mvaddch(floorHeight, groundX, floor[i]);
+        }
+    }
+}
+
+void drawMario(bool stario, int Y, int X, char sprite){
+
+    if(stario == true){
+        attron(COLOR_PAIR(3));
+    }
+    mvaddch(Y, X, sprite);
+    attroff(COLOR_PAIR(3));
+}
 
 void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX){
     for(int e = 0; e < numEnemies; e++){
@@ -132,8 +171,23 @@ void drawStars(struct star stars[], int numStars, int cameraX){
             mvaddch(stars[s].starY, screenStarX, starSprite); 
             attroff(COLOR_PAIR(2));
         }
+    }    
+}
+
+void drawCastleBuffer(int y, int x, const char *line){
+
+    for(int i = 0; line[i] != '\0'; i++){
+        int drawX = x + i;
+
+        if(drawX < 0){
+            continue;
+        }
+
+        if(drawX >= COLS){
+            break;
+        }
+        mvaddch(y, drawX, line[i]);
     }
-    
 }
 
 void drawCastle(int screenX){
@@ -154,6 +208,26 @@ void drawCastle(int screenX){
     mvprintw(floorHeight - 1, screenX,"| |        |  | |  |        | |");
     mvprintw(floorHeight, screenX,"| |________|  | |  |________| |");
 }
+
+int collisionChecker(struct enemy enemies[], int numEnemies, int holes[])
+{
+    for(int e = 0; e < numEnemies; e++){//check all values against marios old location and new location to add consideration for the diagonal that is missed
+        if((enemies[e].enemyX >= (int)fmin(oldMarioX, marioX)) && (enemies[e].enemyX <= (int)fmax(oldMarioX, marioX)) && (enemies[e].enemyY >= (int)fmin(oldMarioY, marioY)) && (enemies[e].enemyY <= (int)fmax(oldMarioY, marioY))){
+            return e;
+        }
+    }
+    for(int h = 0; h < numEnemies; h++){
+        if(marioX == holes[h] && marioY == 20){
+            refresh();
+            quit = true;
+            gameOver();
+            endwin();
+            return 0;
+        }
+    }
+    return -1;
+}
+
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]){
 
     for(int i = 0; i < numStars; i++){
