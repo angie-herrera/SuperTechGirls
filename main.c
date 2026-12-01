@@ -38,6 +38,8 @@ int randomizer(char direction, int worldLength);
 char spriteChanger(char spriteVal, GameState currentState);
 void drawCastle(int screenX);
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]);
+void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX);
+void drawStars(struct star stars[], int numStars, int cameraX);
 
 char starSprite = '*'; 
 char enemiesSprite = 'E'; 
