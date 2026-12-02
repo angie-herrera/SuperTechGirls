@@ -36,6 +36,8 @@ struct star{
 
 int randomizer(char direction, int worldLength);
 char spriteChanger(char spriteVal, GameState currentState);
+void gameOver(void);
+void gameWin(void);
 void drawCastle(int screenX);
 void drawCastleBuffer(int y, int x, const char *line);
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]);
@@ -51,16 +53,18 @@ char enemiesSprite = 'E';
 int worldLength = 200; 
 int floorHeight = 20;
 int worldX = 0; //world X location 
-int worldY = 0; //may not need but the world Y loc
-char starSprite = '*'; 
-char enemiesSprite = 'E'; 
+int worldY = 0; //may not need but the world Y lo
 float marioX = 0.0f;
 float marioY = 20.0f;
-int key; //use for the user input value
+int key; //use for t//he user input value
 bool quit = false; //use to keep game loop running
 int collisionX;
 int collisionY = 10;
 bool hole = false;
+char sprite;
+int collision = -1;
+bool gameWon = false; 
+bool stario = false;
 
 int main (){
     
@@ -81,7 +85,8 @@ int main (){
     struct enemy enemies[numEnemies];
 
     srand(time(NULL));
-    worldLength = (rand() % 500) + 300;
+    //set level length to 200 for presentation purposes
+    worldLength = 200;//(rand() % 500) + 300;
     
     //these to change the font colors
     start_color();
