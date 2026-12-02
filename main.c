@@ -40,7 +40,6 @@ void drawCastle(int screenX);
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]);
 void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX);
 void drawStars(struct star stars[], int numStars, int cameraX);
-void drawGround(void);
 void drawMario(bool stario, int Y, int X, char sprite);
 int collisionChecker(struct enemy enemies[], int numEnemies, int holes[]);
 
@@ -108,38 +107,83 @@ int main (){
     }
 
     //determine gamestates
-    while(quit == false){
-        //get user's input
-        key = getch();
+     while(quit == false){
+        
+        
+        key = getch(); // get the user's character input and assign to key
+       
+        refresh();
+        
+        //stario = starioChecker(marioX, marioY,starX, starY);
+        
+        //angieTues 1 start
+        if(marioX == worldLength+15){
+            gameWon = true;
+        }
 
-        //mariowin
+        collision = collisionChecker(enemies, numEnemies, holes);
 
-        //collision and lose states
+        if(!stario){
+            if(starioChecker(marioX, marioY, numStars, stars)){
+                    stario = true;
+                    starioStartX = marioX;
+            }
+            collision = collisionChecker(enemies, numEnemies, holes);
+        } else {
+            collision = -1;
 
-        //game playing
-            //collision checks
-            //jump states
-            //move camera
-            //draw all characters visible
+            if(marioX - starioStartX >= 25){
+                stario = false;
+                starioStartX = -1;
+            }
+        }
+
+        if(gameWon == true){//game won
+            sprite = spriteChanger('W',WIN);
+            gameWin();
+        
+        } else { 
+
             
+            if(key == 32){
+                currentState = JUMPING;
+                started = true; 
+                sprite = spriteChanger('J',JUMPING); //jumping sprite
+
+                while(marioY > floorHeight - 5 && !quit){//check value is under jump precipice height
+                    
+                    marioMovement(-1);
+                    updateGame(enemies, numEnemies, holes, stars, numStars,floor);
+                }
+
+                while(marioY < floorHeight && !quit){//check character until touchdown
+                    
+                    marioMovement(1);    
+                    updateGame(enemies, numEnemies, holes, stars, numStars, floor);     
+                }
+
+                if(marioY == floorHeight){
+                    currentState = RUNNING;
+                }
+
+            } else if(currentState == RUNNING){
+                sprite = spriteChanger('M',RUNNING);
+                marioMovement(0);
+            } else {
+                sprite = spriteChanger('M',IDLE);
+            }
+        }
+        clear();
+
+        updateGame(enemies, numEnemies, holes, stars, numStars, floor);
+        
     }
-
-
+    
+    endwin();
     return 0;
 }
 
-void drawGround(){
 
-    for(int i = 0; i < worldLength; i++)
-    {
-        int groundX = i - cameraX;
-
-        if(groundX >= 0 && groundX < COLS)
-        {
-            //mvaddch(floorHeight, groundX, floor[i]);
-        }
-    }
-}
 
 void drawMario(bool stario, int Y, int X, char sprite){
 
@@ -250,6 +294,20 @@ int randomizer(char direction, int worldLength){
     }
     
     return randVal;
+}
+void gameOver(){
+    mvprintw(floorHeight/2, (COLS-10)/2, "GAME OVER!");
+    refresh();
+    napms(3000); 
+    endwin();
+    quit = true;
+}
+
+void gameWin(){
+    
+}
+char spriteChanger(char spriteVal, GameState currentState){
+    return spriteVal;
 }
 
 
