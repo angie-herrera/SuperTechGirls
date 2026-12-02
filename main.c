@@ -65,10 +65,16 @@ char sprite;
 int collision = -1;
 bool gameWon = false; 
 bool stario = false;
+int cameraX = 0; //camera location used to scroll
+int cameraY = 0; //may not need but the camera Y location
+bool started = false;
+float oldMarioX = 0.0f;
+float oldMarioY = 20.0f;
+int screenX;
+float starioStartX = -1;
 
 int main (){
     
-
     initscr();
 
     //output to make sure can see the castle at the end
@@ -118,14 +124,10 @@ int main (){
     //determine gamestates
      while(quit == false){
         
-        
         key = getch(); // get the user's character input and assign to key
        
         refresh();
         
-        //stario = starioChecker(marioX, marioY,starX, starY);
-        
-        //angieTues 1 start
         if(marioX == worldLength+15){
             gameWon = true;
         }
@@ -404,13 +406,14 @@ void gameOver(){
 }
 
 void gameWin(){
-    
+    mvprintw(floorHeight/2, (COLS-10)/2, "GAME WIN!");
+    refresh();
+    napms(3000);
+    endwin();
+    quit = true;
 }
 char spriteChanger(char spriteVal, GameState currentState){
     return spriteVal;
 }
 
-
-//need draw classes
-//need win/lose classes
 
