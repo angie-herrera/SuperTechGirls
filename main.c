@@ -37,11 +37,14 @@ struct star{
 int randomizer(char direction, int worldLength);
 char spriteChanger(char spriteVal, GameState currentState);
 void drawCastle(int screenX);
+void drawCastleBuffer(int y, int x, const char *line);
 bool starioChecker(float marioX, float marioY, int numStars, struct star stars[]);
 void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX);
 void drawStars(struct star stars[], int numStars, int cameraX);
 void drawMario(bool stario, int Y, int X, char sprite);
 int collisionChecker(struct enemy enemies[], int numEnemies, int holes[]);
+void updateGame(struct enemy enemies[], int numEnemies, int holes[], struct star stars[], int numStars, char floor[]);
+void marioMovement(int marioUp);
 
 char starSprite = '*'; 
 char enemiesSprite = 'E'; 
@@ -53,13 +56,14 @@ char starSprite = '*';
 char enemiesSprite = 'E'; 
 float marioX = 0.0f;
 float marioY = 20.0f;
+int key; //use for the user input value
+bool quit = false; //use to keep game loop running
+int collisionX;
+int collisionY = 10;
+bool hole = false;
 
 int main (){
-    int key; //use for the user input value
-    bool quit = false; //use to keep game loop running
-    int collisionX;
-    int collisionY = 10;
-    bool hole = false;
+    
 
     initscr();
 
@@ -183,7 +187,98 @@ int main (){
     return 0;
 }
 
+void marioMovement(int marioUp){
+    int marioIncrement = 0;
 
+    if(marioUp == 1){
+        marioIncrement = 1;
+    } else if (marioUp == -1){
+        marioIncrement = -1;
+    } else {
+        marioIncrement = 0;
+    }
+    oldMarioX = marioX;
+    oldMarioY = marioY;
+
+    marioX++;
+    marioY += marioIncrement;
+}
+
+void updateGame(struct enemy enemies[], int numEnemies, int holes[], struct star stars[], int numStars, char floor[]){
+    
+    if(marioX > COLS/2){
+        cameraX = marioX - (COLS / 2);
+    }
+
+    collision = collisionChecker(enemies, numEnemies, holes);
+    
+    if(!stario){
+        if(starioChecker(marioX, marioY, numStars, stars)){
+                stario = true;
+                starioStartX = marioX;
+        }
+        collision = collisionChecker(enemies, numEnemies, holes);
+    } else {
+        collision = -1;
+
+        if(marioX - starioStartX >= 25){
+            stario = false;
+            starioStartX = -1;
+        }
+    }
+
+    if(collision > -1 || marioY > floorHeight){//game over check for collision or fall
+        if(collision > -1){ //collision sprite change
+            sprite = spriteChanger(' ',COLLISION);
+            mvaddch(enemies[collision].enemyY, enemies[collision].enemyX - cameraX,'X');
+        } else { //fall sprite change
+            sprite = spriteChanger('F',FALL);
+        }
+        drawMario(false, marioY, screenX, sprite);
+        refresh();
+        napms(500);
+        quit = true;
+        gameOver();
+        return;
+    }
+
+    screenX = marioX - cameraX;
+
+    flushinp();
+    clear();
+
+    /* draw floor */
+    for(int i = 0; i < worldLength; i++){
+        int groundX = i - cameraX;
+
+        if(groundX >= 0 && groundX < COLS){
+            mvaddch(floorHeight, groundX, floor[i]);
+        }
+    }
+    screenX = marioX - cameraX;
+
+    drawEnemies(enemies, numEnemies, cameraX);
+    drawStars(stars, numStars, cameraX);
+    int castleWorldX = worldLength;
+    int castleScreenX = castleWorldX - cameraX;
+
+    if(castleScreenX >= 0 && castleScreenX < COLS){
+        drawCastle(castleScreenX);
+    }
+
+    if(stario == true){
+        drawMario(true, marioY, screenX, sprite);
+    } else{
+        drawMario(false, marioY, screenX, sprite);
+    }
+
+    mvprintw(2,0,"World Length = %d", worldLength);
+
+    mvprintw(0,0, "Press space to start");
+
+    refresh();
+    napms(50);
+}
 
 void drawMario(bool stario, int Y, int X, char sprite){
 
