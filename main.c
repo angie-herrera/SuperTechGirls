@@ -24,7 +24,6 @@ struct enemy{
     int enemyX;
     int enemyY;
     int moveCounterX;
-    bool ascend; //Removal:may not need ascend
 };
 
 struct star{
@@ -86,7 +85,15 @@ int main (){
     keypad(stdscr, TRUE); 
     noecho();
     curs_set(0);
-
+    nodelay(stdscr, TRUE); //makes it so the frame are not waiting for another input each frame
+    move(marioY,marioX);
+    
+    if(started == false){
+        mvprintw(0,10, "Press space to start");
+    } else {
+        clrtoeol();
+        refresh();
+    }   
     int numEnemies = worldLength/20;
     struct enemy enemies[numEnemies];
 
@@ -99,6 +106,7 @@ int main (){
     init_pair(1, COLOR_RED, COLOR_BLACK); //enemy color
     init_pair(2, COLOR_YELLOW, COLOR_BLACK); //star color
     init_pair(3, COLOR_GREEN, COLOR_BLACK); 
+    
     char floor[worldLength];
     int holes[numEnemies];
 
@@ -109,14 +117,9 @@ int main (){
     for(int e = 0; e < numEnemies; e++){
         enemies[e].enemyX = randomizer('x', worldLength);
         enemies[e].enemyY = randomizer('y', worldLength);
-        enemies[e].moveCounterX = randomizer('y', worldLength) - 18;
-        enemies[e].ascend = true;
-    
-        if(enemies[e].enemyY < floorHeight){
-            floor[enemies[e].enemyX] = ' ';
-            holes[h] = enemies[e].enemyX;
-            h++;
-        }
+        enemies[e].moveCounterX = randomizer('y', worldLength) - 18;    
+        floor[enemies[e].enemyX] = ' ';
+        holes[h] = enemies[e].enemyX;
     }
     int numStars = worldLength/100; 
     struct star stars[numStars];
@@ -133,10 +136,7 @@ int main (){
         key = getch(); // get the user's character input and assign to key
        
         refresh();
-        
-        //stario = starioChecker(marioX, marioY,starX, starY);
-        
-        //angieTues 1 start
+
         if(marioX == worldLength+15){
             gameWon = true;
         }
@@ -163,8 +163,6 @@ int main (){
             gameWin();
         
         } else { 
-
-            
             if(key == 32){
                 currentState = JUMPING;
                 started = true; 
@@ -311,7 +309,6 @@ void drawEnemies(struct enemy enemies[], int numEnemies, int cameraX){
     for(int e = 0; e < numEnemies; e++){
         int screenEnemyX = enemies[e].enemyX - cameraX;
         if(screenEnemyX >= 0 && screenEnemyX < COLS){
-            mvprintw(enemies[e].enemyY - 1, screenEnemyX, "(%d,%d)", enemies[e].enemyX, enemies[e].enemyY);
             attron(COLOR_PAIR(1));
             mvaddch(enemies[e].enemyY, screenEnemyX, enemiesSprite); //draw enemies sprites
             attroff(COLOR_PAIR(1));
