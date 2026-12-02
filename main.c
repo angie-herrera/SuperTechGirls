@@ -125,7 +125,7 @@ int main (){
         
         //stario = starioChecker(marioX, marioY,starX, starY);
         
-        //angieTues 1 start
+        
         if(marioX == worldLength+15){
             gameWon = true;
         }
