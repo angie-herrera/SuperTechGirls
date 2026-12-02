@@ -99,14 +99,20 @@ int main (){
     init_pair(1, COLOR_RED, COLOR_BLACK); //enemy color
     init_pair(2, COLOR_YELLOW, COLOR_BLACK); //star color
     init_pair(3, COLOR_GREEN, COLOR_BLACK); 
+    char floor[worldLength];
+    int holes[numEnemies];
 
+     for(int f = 0; f < worldLength; f++){
+        floor[f] = '_';
+    }
+    int h =0;
     for(int e = 0; e < numEnemies; e++){
         enemies[e].enemyX = randomizer('x', worldLength);
         enemies[e].enemyY = randomizer('y', worldLength);
         enemies[e].moveCounterX = randomizer('y', worldLength) - 18;
         enemies[e].ascend = true;
-    }
-    if(enemies[e].enemyY < floorHeight){
+    
+        if(enemies[e].enemyY < floorHeight){
             floor[enemies[e].enemyX] = ' ';
             holes[h] = enemies[e].enemyX;
             h++;
@@ -196,6 +202,8 @@ int main (){
     endwin();
     return 0;
 }
+
+
 
 void marioMovement(int marioUp){
     int marioIncrement = 0;
