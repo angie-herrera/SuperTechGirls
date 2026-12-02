@@ -99,7 +99,7 @@ int main (){
 
     srand(time(NULL));
     //set level length to 200 for presentation purposes
-    worldLength = 200;//(rand() % 500) + 300;
+    worldLength = 400;//(rand() % 500) + 300;
     
     //these to change the font colors
     start_color();
@@ -413,7 +413,7 @@ void gameOver(){
 }
 
 void gameWin(){
-    mvprintw(floorHeight/2, (COLS-10)/2, "GAME WIN!");
+    mvprintw(3, (COLS-10)/2, "GAME WIN!");
     refresh();
     napms(3000);
     endwin();
